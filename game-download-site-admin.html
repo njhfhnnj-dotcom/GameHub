@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameHub | تحميل الألعاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a; --card: #141b2d; --card-hover: #1b2440; --border: #1f2a44;
+    --text: #e8ecf7; --muted: #8a94b0; --accent: #7c5cff; --accent-2: #00d4ff;
+    --success: #22c55e; --danger: #f87171; --radius: 16px;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 15, 26, 0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    max-width: 1200px; margin: auto; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .logo {
+    font-size: 1.7rem; font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .search { position: relative; flex: 1; max-width: 420px; min-width: 200px; }
+  .search input {
+    width: 100%; padding: 11px 44px 11px 18px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font: inherit; outline: none; transition: border-color 0.2s;
+  }
+  .search input:focus { border-color: var(--accent); }
+  .search span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); opacity: 0.6; }
+  .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .admin-badge {
+    background: linear-gradient(90deg, #ef4444, #f97316); color: #fff;
+    font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+  }
+
+  /* Buttons */
+  .btn, .btn-main, .btn-add, .btn-ghost, .btn-danger, .chip {
+    font: inherit; cursor: pointer; transition: 0.2s;
+  }
+  .btn-main {
+    display: inline-block; padding: 12px 28px; border-radius: 999px; border: 0;
+    background: #fff; color: #1b1b3a; font-weight: 700;
+  }
+  .btn-add {
+    padding: 9px 18px; border-radius: 10px; border: 0;
+    background: var(--success); color: #fff; font-weight: 700;
+  }
+  .btn-ghost {
+    padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
+    background: transparent; color: var(--text);
+  }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .btn-danger {
+    padding: 9px 16px; border-radius: 10px; border: 1px solid #7f1d1d;
+    background: transparent; color: var(--danger);
+  }
+  .btn-danger:hover { background: #7f1d1d55; }
+  .btn {
+    width: 100%; padding: 10px; border: 0; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  .btn:hover, .btn-add:hover { filter: brightness(1.12); }
+
+  /* Hero */
+  .hero { max-width: 1200px; margin: 28px auto 0; padding: 0 20px; }
+  .hero-box {
+    border-radius: var(--radius); padding: 44px 36px;
+    background: linear-gradient(135deg, #3b2a8f 0%, #0b3d6e 100%);
+  }
+  .hero-box h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; margin-bottom: 8px; }
+  .hero-box p { color: #cfd6ff; max-width: 520px; margin-bottom: 20px; }
+
+  /* Toolbar */
+  .toolbar {
+    max-width: 1200px; margin: 28px auto 0; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .chips, .toolbar-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted);
+  }
+  .chip:hover { color: var(--text); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  select {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font: inherit; outline: none; cursor: pointer;
+  }
+
+  /* Grid */
+  main { max-width: 1200px; margin: 24px auto; padding: 0 20px 40px; }
+  .count { color: var(--muted); margin-bottom: 16px; font-size: 0.95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: transform 0.2s, background 0.2s;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-4px); background: var(--card-hover); }
+  .thumb {
+    height: 150px; display: flex; align-items: center; justify-content: center;
+    font-size: 3.6rem; position: relative;
+  }
+  .badge {
+    position: absolute; top: 12px; right: 12px; background: rgba(0, 0, 0, 0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 0.8rem;
+  }
+  .info { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+  .title { font-size: 1.15rem; font-weight: 700; }
+  .meta { display: flex; gap: 12px; color: var(--muted); font-size: 0.85rem; margin: 6px 0 10px; flex-wrap: wrap; }
+  .desc { color: #aab3cc; font-size: 0.9rem; margin-bottom: 14px; flex: 1; }
+  .admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .admin-actions button { padding: 8px; font-size: 0.9rem; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 60px 0; }
+
+  /* Modal & form */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; width: 100%; max-width: 460px; max-height: 90vh; overflow: auto;
+  }
+  .modal-box h2 { margin-bottom: 16px; font-size: 1.4rem; }
+  .form { display: flex; flex-direction: column; gap: 12px; }
+  .form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+  .form input, .form select, .form textarea {
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font: inherit; outline: none;
+  }
+  .form input[type=color] { height: 42px; padding: 4px; }
+  .form input:focus, .form select:focus, .form textarea:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .actions { display: flex; gap: 10px; margin-top: 6px; }
+  .actions .btn { width: auto; padding: 10px 24px; }
+  .err { color: var(--danger); font-size: 0.9rem; min-height: 1.2em; }
+
+  /* Footer & toast */
+  footer { border-top: 1px solid var(--border); text-align: center; padding: 24px; color: var(--muted); font-size: 0.9rem; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: var(--card-hover); border: 1px solid var(--accent); padding: 12px 22px;
+    border-radius: 12px; transition: transform 0.3s; z-index: 300; max-width: 90%; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    .hero-box { padding: 30px 22px; }
+    .search { max-width: none; width: 100%; }
+    .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">GameHub</div>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="ابحث عن لعبة..." autocomplete="off">
+      <span>🔍</span>
+    </div>
+    <div class="head-actions">
+      <span class="admin-badge" id="adminBadge" hidden>وضع الإدارة</span>
+      <button class="btn-ghost" id="loginBtn">دخول الإدارة</button>
+      <button class="btn-ghost" id="logoutBtn" hidden>خروج</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-box">
+    <h1>حمّل أفضل الألعاب بسرعة وأمان</h1>
+    <p>مكتبة مختارة من الألعاب في مختلف التصنيفات، مع معلومات واضحة عن الحجم والتقييم قبل التحميل.</p>
+    <button class="btn-main" id="scrollBtn">تصفح الألعاب</button>
+  </div>
+</section>
+
+<div class="toolbar">
+  <div class="chips" id="chips"></div>
+  <div class="toolbar-right">
+    <button class="btn-add" id="addBtn" hidden>+ إضافة لعبة</button>
+    <button class="btn-ghost" id="restoreBtn" hidden>استعادة الافتراضي</button>
+    <select id="sortSelect">
+      <option value="rating">الأعلى تقييماً</option>
+      <option value="name">حسب الاسم</option>
+      <option value="size">الأصغر حجماً</option>
+    </select>
+  </div>
+</div>
+
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>© <span id="year"></span> GameHub. جميع الحقوق محفوظة.</footer>
+
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const CATEGORIES = ["الكل", "أكشن", "مغامرات", "سباق", "رياضة", "استراتيجية"];
+
+  // كود الإدارة مخفي بترميز Base64 (يخفيه عن النظرة السريعة فقط وليس حماية حقيقية)
+  const ADMIN_CODE_ENC = "Q1Y3"; // = CV7
+
+  const STORAGE_KEY = "gamehub_games";
+  const LOCK_KEY = "gamehub_lock";
+  const MAX_TRIES = 5;
+  const LOCK_MS = 60000;
+
+  const DEFAULT_GAMES = [
+    { id: 1, title: "مغامرات الفضاء", cat: "أكشن", rating: 4.8, size: 2.4, icon: "🚀", color: "#4f46e5", desc: "اخرج في رحلة بين النجوم وقاتل الأعداء في معارك جوية مثيرة.", url: "" },
+    { id: 2, title: "قلعة التنين", cat: "مغامرات", rating: 4.6, size: 5.1, icon: "🐉", color: "#b45309", desc: "استكشف عالماً مفتوحاً مليئاً بالكنوز والأسرار والمخلوقات الأسطورية.", url: "" },
+    { id: 3, title: "سباق المدن", cat: "سباق", rating: 4.5, size: 3.2, icon: "🏎️", color: "#dc2626", desc: "سيارات سريعة وشوارع ليلية وسباقات لا تتوقف.", url: "" },
+    { id: 4, title: "كرة القدم الملحمية", cat: "رياضة", rating: 4.3, size: 4.0, icon: "⚽", color: "#059669", desc: "كوّن فريقك وخض مواسم كاملة مع أفضل التكتيكات والتحديات.", url: "" },
+    { id: 5, title: "حضارات", cat: "استراتيجية", rating: 4.9, size: 1.8, icon: "🏛️", color: "#7c3aed", desc: "ابنِ إمبراطوريتك عبر العصور وتفوّق على خصومك بالتخطيط الذكي.", url: "" },
+    { id: 6, title: "ظل المدينة", cat: "أكشن", rating: 4.2, size: 6.7, icon: "🌃", color: "#4b5563", desc: "مهمات سرية في مدينة مظلمة تعج بالخطر والمفاجآت.", url: "" },
+    { id: 7, title: "أبطال الشبكة", cat: "أكشن", rating: 4.4, size: 2.9, icon: "🎯", color: "#1d4ed8", desc: "معارك جماعية أونلاين بخرائط متنوعة وأسلحة متعددة.", url: "" },
+    { id: 8, title: "مزرعة السحر", cat: "مغامرات", rating: 4.7, size: 1.2, icon: "🧙", color: "#0f766e", desc: "ازرع وطوّر مزرعتك واكتشف تعاويذ جديدة في قرية هادئة.", url: "" }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const colorOf = g => (/^#[0-9a-f]{6}$/i.test(g.color) ? g.color : "#7c5cff");
+  const isValidUrl = s => { try { return /^https?:$/.test(new URL(s).protocol); } catch { return false; } };
+
+  // ===== Data =====
+  function loadGames() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(saved)) return saved;
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+  }
+
+  let games = loadGames();
+  let isAdmin = false;
+  let editingId = null;
+  const state = { cat: "الكل", query: "", sort: "rating" };
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); }
+    catch (e) { toast("تعذّر حفظ التغييرات في المتصفح"); }
+  }
+
+  // ===== Rendering =====
+  function renderChips() {
+    $("chips").innerHTML = "";
+    CATEGORIES.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "chip" + (c === state.cat ? " active" : "");
+      b.textContent = c;
+      b.onclick = () => { state.cat = c; renderChips(); render(); };
+      $("chips").appendChild(b);
+    });
+  }
+
+  function getFiltered() {
+    const q = state.query.trim().toLowerCase();
+    const sorters = {
+      rating: (a, b) => b.rating - a.rating,
+      name: (a, b) => a.title.localeCompare(b.title, "ar"),
+      size: (a, b) => a.size - b.size
+    };
+    return games
+      .filter(g => (state.cat === "الكل" || g.cat === state.cat) &&
+                   (!q || g.title.toLowerCase().includes(q) || g.cat.includes(q)))
+      .sort(sorters[state.sort]);
+  }
+
+  function render() {
+    const list = getFiltered();
+    $("count").textContent = `عدد الألعاب: ${list.length}`;
+
+    if (!list.length) {
+      $("grid").innerHTML = `<div class="empty">😕 لا توجد نتائج مطابقة</div>`;
+      return;
+    }
+
+    $("grid").innerHTML = list.map(g => `
+      <article class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,${colorOf(g)},#1b2440)">
+          <span>${esc(g.icon)}</span>
+          <span class="badge">${esc(g.cat)}</span>
+        </div>
+        <div class="info">
+          <h3 class="title">${esc(g.title)}</h3>
+          <div class="meta">
+            <span>⭐ ${Number(g.rating).toFixed(1)}</span>
+            <span>💾 ${Number(g.size)} GB</span>
+          </div>
+          <p class="desc">${esc(g.desc)}</p>
+          <button class="btn" data-action="download" data-id="${g.id}">تحميل</button>
+          ${isAdmin ? `
+          <div class="admin-actions">
+            <button class="btn-ghost" data-action="edit" data-id="${g.id}">✏️ تعديل</button>
+            <button class="btn-danger" data-action="delete" data-id="${g.id}">🗑️ حذف</button>
+          </div>` : ""}
+        </div>
+      </article>`).join("");
+  }
+
+  function setAdmin(on) {
+    isAdmin = on;
+    $("adminBadge").hidden = !on;
+    $("loginBtn").hidden = on;
+    $("logoutBtn").hidden = !on;
+    $("addBtn").hidden = !on;
+    $("restoreBtn").hidden = !on;
+    render();
+  }
+
+  // ===== Toast & Modal =====
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  function openModal(html) {
+    $("modalBox").innerHTML = html;
+    $("modal").classList.add("open");
+  }
+
+  function closeModal() { $("modal").classList.remove("open"); }
+
+  // ===== Admin login =====
+  function getLock() {
+    try { return JSON.parse(localStorage.getItem(LOCK_KEY)) || { fails: 0, until: 0 }; }
+    catch (e) { return { fails: 0, until: 0 }; }
+  }
+
+  function openLogin() {
+    openModal(`
+      <h2>دخول الإدارة</h2>
+      <form id="loginForm" class="form">
+        <input type="password" id="adminCode" placeholder="أدخل كود الإدارة" autocomplete="off">
+        <p class="err" id="loginErr"></p>
+        <div class="actions">
+          <button type="submit" class="btn">دخول</button>
+          <button type="button" class="btn-ghost" data-close>إلغاء</button>
+        </div>
+      </form>`);
+    $("loginForm").onsubmit = e => { e.preventDefault(); tryLogin(); };
+    $("adminCode").focus();
+  }
+
+  function tryLogin() {
+    const lock = getLock();
+    const remain = Math.ceil((lock.until - Date.now()) / 1000);
+    if (remain > 0) {
+      $("loginErr").textContent = `تم إيقاف المحاولات مؤقتاً، حاول بعد ${remain} ثانية`;
+      return;
+    }
+
+    const entered = $("adminCode").value.trim().toUpperCase();
+    if (entered === atob(ADMIN_CODE_ENC)) {
+      localStorage.removeItem(LOCK_KEY);
+      closeModal();
+      setAdmin(true);
+      toast("تم تسجيل دخول الإدارة");
+      return;
+    }
+
+    const fails = lock.fails + 1;
+    const locked = fails >= MAX_TRIES;
+    localStorage.setItem(LOCK_KEY, JSON.stringify({ fails: locked ? 0 : fails, until: locked ? Date.now() + LOCK_MS : 0 }));
+    $("loginErr").textContent = locked
+      ? "تم إيقاف المحاولات لمدة دقيقة"
+      : `الكود غير صحيح (المحاولة ${fails} من ${MAX_TRIES})`;
+    $("adminCode").value = "";
+  }
+
+  // ===== Add / Edit game =====
+  function openGameForm(game) {
+    editingId = game ? game.id : null;
+    const g = game || { title: "", cat: "أكشن", rating: 4.0, size: 1, icon: "🎮", color: "#7c5cff", desc: "", url: "" };
+    const catOptions = CATEGORIES.slice(1)
+      .map(c => `<option value="${c}" ${c === g.cat ? "selected" : ""}>${c}</option>`).join("");
+
+    openModal(`
+      <h2>${game ? "تعديل لعبة" : "إضافة لعبة"}</h2>
+      <form id="gameForm" class="form">
+        <label>اسم اللعبة<input name="title" maxlength="60" value="${esc(g.title)}"></label>
+        <div class="row">
+          <label>التصنيف<select name="cat">${catOptions}</select></label>
+          <label>الأيقونة (إيموجي)<input name="icon" maxlength="4" value="${esc(g.icon)}"></label>
+        </div>
+        <div class="row">
+          <label>التقييم (0 - 5)<input name="rating" type="number" step="0.1" min="0" max="5" value="${g.rating}"></label>
+          <label>الحجم (GB)<input name="size" type="number" step="0.1" min="0.1" value="${g.size}"></label>
+        </div>
+        <label>لون الخلفية<input name="color" type="color" value="${colorOf(g)}"></label>
+        <label>الوصف<textarea name="desc" maxlength="160" rows="3">${esc(g.desc)}</textarea></label>
+        <label>رابط التحميل<input name="url" placeholder="https://..." value="${esc(g.url)}"></label>
+        <p class="err" id="formErr"></p>
+        <div class="actions">
+          <button type="submit" class="btn">حفظ</button>
+          <button type="button" class="btn-ghost" data-close>إلغاء</button>
+        </div>
+      </form>`);
+
+    $("gameForm").onsubmit = e => { e.preventDefault(); saveGame(new FormData(e.target)); };
+  }
+
+  function saveGame(fd) {
+    const data = {
+      title: String(fd.get("title")).trim(),
+      cat: fd.get("cat"),
+      icon: String(fd.get("icon")).trim() || "🎮",
+      rating: parseFloat(fd.get("rating")),
+      size: parseFloat(fd.get("size")),
+      color: fd.get("color"),
+      desc: String(fd.get("desc")).trim(),
+      url: String(fd.get("url")).trim()
+    };
+
+    let error = "";
+    if (!data.title) error = "اكتب اسم اللعبة";
+    else if (!(data.rating >= 0 && data.rating <= 5)) error = "التقييم يجب أن يكون بين 0 و 5";
+    else if (!(data.size > 0)) error = "الحجم يجب أن يكون رقماً أكبر من صفر";
+    else if (data.url && !isValidUrl(data.url)) error = "رابط التحميل غير صحيح (يجب أن يبدأ بـ https://)";
+
+    if (error) { $("formErr").textContent = error; return; }
+
+    if (editingId !== null) {
+      Object.assign(games.find(g => g.id === editingId), data);
+    } else {
+      games.push({ id: Date.now(), ...data });
+    }
+
+    persist();
+    closeModal();
+    render();
+    toast(editingId !== null ? "تم تعديل اللعبة" : "تمت إضافة اللعبة");
+  }
+
+  function deleteGame(id) {
+    const g = games.find(x => x.id === id);
+    if (!g || !confirm(`هل تريد حذف "${g.title}"؟`)) return;
+    games = games.filter(x => x.id !== id);
+    persist();
+    render();
+    toast("تم حذف اللعبة");
+  }
+
+  // ===== Events =====
+  $("grid").addEventListener("click", e => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+
+    if (btn.dataset.action === "download") {
+      const game = games.find(g => g.id === id);
+      if (!game) return;
+      if (game.url) {
+        window.open(game.url, "_blank", "noopener");
+        toast(`جارٍ تحميل ${game.title}`);
+      } else {
+        toast("رابط التحميل غير متاح حالياً");
+      }
+    } else if (btn.dataset.action === "edit") {
+      openGameForm(games.find(g => g.id === id));
+    } else if (btn.dataset.action === "delete") {
+      deleteGame(id);
+    }
+  });
+
+  $("modal").addEventListener("click", e => {
+    if (e.target.id === "modal" || e.target.closest("[data-close]")) closeModal();
+  });
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+  $("searchInput").addEventListener("input", e => { state.query = e.target.value; render(); });
+  $("sortSelect").addEventListener("change", e => { state.sort = e.target.value; render(); });
+  $("scrollBtn").addEventListener("click", () => document.querySelector("main").scrollIntoView({ behavior: "smooth" }));
+  $("loginBtn").onclick = openLogin;
+  $("logoutBtn").onclick = () => { setAdmin(false); toast("تم تسجيل الخروج"); };
+  $("addBtn").onclick = () => openGameForm(null);
+  $("restoreBtn").onclick = () => {
+    if (!confirm("سيتم استبدال كل الألعاب بالقائمة الافتراضية. متأكد؟")) return;
+    games = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+    persist();
+    render();
+    toast("تمت استعادة القائمة الافتراضية");
+  };
+
+  // ===== Init =====
+  $("year").textContent = new Date().getFullYear();
+  renderChips();
+  setAdmin(false);
+</script>
+</body>
+</html>
